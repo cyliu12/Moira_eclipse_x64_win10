@@ -11,7 +11,7 @@ import org.athomeprojects.base.City;
 import org.athomeprojects.base.Resource;
 
 public class MRI {
-	static public final String DllID = "MRI_x64_1.00.221118";
+	static public final String DllID = "MRI_x64_1.00.240521";
 	static public final int SUN = ChartData.SUN; // 0
 	static public final int MOON = ChartData.MOON; // 1
 	static public final int VENUS = ChartData.VENUS; // 2
