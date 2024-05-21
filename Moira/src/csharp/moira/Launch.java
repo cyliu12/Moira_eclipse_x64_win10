@@ -6,10 +6,11 @@ import java.util.*;
 import org.athomeprojects.base.*;
 
 public class Launch {
-
+	public static Boolean isRunLaunch = false;
 	public Launch() {
+		isRunLaunch = true;
 		int[] birth = { 1984, 2, 4, 1, 30 };
-		int[] now = { 2022, 10, 28, 0, 0 };
+		int[] now = { 2024, 2, 19, 6, 0 };
 		Moira.mri.setBirthTime(birth);
 		Moira.mri.setNowTime(now);
 		Moira.init();
@@ -23,7 +24,7 @@ public class Launch {
 		Moira.run();
 		ShowData();
 		Moira.disposeMoira();
-		switch (1) {
+		switch (2) {
 		case 1:
 			int[] start = { 2022, 8, 31, 0, 0 };
 			Log.c("==getCrossOver==");
@@ -36,6 +37,8 @@ public class Launch {
 			Log.c(Arrays.toString(crov_time));
 			break;
 		case 2:
+			Log.c(Moira.mri.getStarShin("火", ""));
+			Log.c(Moira.mri.getStarShin("火", "", true));
 			break;
 		case 3:
 			break;

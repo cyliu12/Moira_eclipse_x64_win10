@@ -339,8 +339,8 @@ public class MRI {
 				i = pos + 1;
 			}
 		}
-		if (year_shin.contains("壽元"))
-			year_shin = year_shin.substring(3);
+		//if (year_shin.contains("壽元"))
+			//year_shin = year_shin.substring(3);  //這裡有錯，原本寫這的用意忘了，如果是要去除壽元應該用replace，但是下面switch已有刪去壽元的code，所以這裡應該不需要
 		if (year_shin.contains("天耗"))
 			year_shin = year_shin.replace("天耗", "天干耗");		
 		String ki_shin = "";
