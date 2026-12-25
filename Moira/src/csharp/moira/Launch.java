@@ -11,6 +11,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 
 public class Launch {
+	public static boolean isRunLaunch = false;
 
 	public Launch() {
 		int[] aBirth = { 2000, 1, 1, 12, 0 };
@@ -21,9 +22,21 @@ public class Launch {
 		Moira.mri.setLocation("\u53f0\u7063", "\u53f0\u5317", "Asia/Taipei");
 
 		try {
-			// Edit this selector: case 0 exports grouped regression fixtures;
-			// case 1 runs the original Launch diagnostics.
-			switch (0) {
+			// Case 2 exports the eight additional single-person regression fixtures.
+			switch (2) {
+			case 2:
+				DataEntry singlePersonA = LaunchRegressionScenarios.createPerson(
+						"Regression A - Taipei", true, "\u53f0\u7063", "\u53f0\u5317", "Asia/Taipei",
+						new int[] { 2000, 1, 1, 12, 0 }, new int[] { 2025, 1, 1, 12, 0 });
+				DataEntry alternatePerson = LaunchRegressionScenarios.createPerson(
+						"Regression B - Delhi", false, "India", "NEW DELHI", "Asia/Calcutta",
+						new int[] { 2000, 1, 1, 12, 0 }, new int[] { 2025, 1, 1, 12, 0 });
+				LaunchRegressionScenarios.initializeFirstPerson(singlePersonA);
+				Moira.run();
+				LaunchRegressionScenarios.exportSinglePersonModes(
+						new File("regression-export/single-person"), alternatePerson);
+				break;
+
 			case 0:
 				DataEntry personA = LaunchRegressionScenarios.createPerson(
 						"Regression A - Taipei", true,
@@ -82,6 +95,7 @@ public class Launch {
 		}
 	}
 	public static void main(String[] args) {
+		isRunLaunch = true;
 		Display bootstrapDisplay = new Display();
 		Shell bootstrapShell = new Shell(bootstrapDisplay);
 		try {

@@ -5,6 +5,10 @@ import org.athomeprojects.base.DataEntry;
 import org.athomeprojects.base.Resource;
 import org.athomeprojects.base.BaseCalendar;
 import org.athomeprojects.base.Calculate;
+import org.athomeprojects.base.DiagramTip;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Opt-in scenario driver used from Launch.java after Moira.run().
@@ -160,6 +164,64 @@ public final class LaunchRegressionScenarios {
     private static void prepareAstro() {
         ChartMode.setChartMode(ChartMode.ASTRO_MODE);
         ChartMode.setSingleWheelMode(false);
+    }
+
+    /** Export the eight single-person modes from independent copies of A. */
+    public static void exportSinglePersonModes(File directory, DataEntry alternate)
+            throws Exception {
+        requireFirstAndSecond(alternate);
+        List<File> exportedFiles = new ArrayList<File>();
+        Moira.mri.data.copyToMRI();
+        double outerUt = Moira.mri.result.now_ref_ut;
+        int[] chartModes = { ChartMode.TRADITIONAL_MODE, ChartMode.SIDEREAL_MODE,
+                ChartMode.PICK_MODE };
+        String[] chartIds = { "traditional-natal-a", "sidereal-natal-a", "pick-natal-a" };
+        for (int i = 0; i < chartModes.length; i++) {
+            ChartMode.setChartMode(chartModes[i]);
+            ChartMode.setAstroMode(ChartMode.NATAL_MODE);
+            ChartMode.setSingleWheelMode(false);
+            computeSnapshot(copyDataEntry(firstPerson), copyDataEntry(firstPerson));
+            JavaRegressionExport.writeCurrent(directory, chartIds[i]);
+            exportedFiles.add(new File(directory, chartIds[i] + ".json"));
+        }
+
+        prepareAstro();
+        ChartMode.setAstroMode(ChartMode.ALT_NATAL_MODE);
+        computeSnapshot(copyDataEntry(firstPerson), copyDataEntry(alternate));
+        JavaRegressionExport.writeCurrent(directory, "alt-natal-a", alternate);
+        exportedFiles.add(new File(directory, "alt-natal-a.json"));
+
+        int[] astroModes = { ChartMode.TRANSIT_MODE, ChartMode.PRIMARY_DIRECTION_MODE,
+                ChartMode.SECONDARY_PROGRESSION_MODE, ChartMode.SOLAR_ARC_MODE };
+        String[] astroIds = { "transit-a", "primary-direction-a",
+                "secondary-progression-a", "solar-arc-a" };
+        for (int i = 0; i < astroModes.length; i++) {
+            prepareAstro();
+            ChartMode.setAstroMode(astroModes[i]);
+            DataEntry outer = copyDataEntry(firstPerson);
+            int[] date = new int[5];
+            Calculate.getDateFromJulianDayUT(outerUt, date);
+            BaseCalendar.addZoneOffset(outer.getZone(), date, 0, true);
+            outer.setBirthDay(date);
+            computeSnapshot(copyDataEntry(firstPerson), outer);
+            JavaRegressionExport.writeCurrent(directory, astroIds[i]);
+            exportedFiles.add(new File(directory, astroIds[i] + ".json"));
+        }
+        System.out.println("Regression export completed: " + exportedFiles.size() + " files");
+        System.out.println("Output directory: " + directory.getAbsolutePath());
+        for (File file : exportedFiles)
+            System.out.println("  " + file.getAbsolutePath());
+    }
+
+    private static void computeSnapshot(DataEntry birth, DataEntry now) {
+        try {
+            String error = Moira.mri.data.compute(birth, now, null, new DiagramTip());
+            if (error != null)
+                throw new IllegalStateException("ChartData.compute failed: " + error);
+        } catch (NullPointerException e) {
+            if (!isPostComputeShowDataFailure(e))
+                throw e;
+        }
     }
 
     /** Rebuilds only the chart inputs/cache, then invokes the existing core compute method. */

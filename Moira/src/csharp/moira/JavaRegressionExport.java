@@ -189,11 +189,24 @@ public final class JavaRegressionExport {
         // exported alongside the fixture so Core never has to infer them.
         json.name("calculation_preferences");
         json.beginObject();
-        writePreference(json, "house_mode");
-        writePreference(json, "composite_method_index");
-        writePreference(json, "true_as_north");
-        writePreference(json, "start_at_winter_solstice");
-        writePreference(json, "astro_sign_display_sort");
+        String[] preferences = { "house_mode", "pick_house_mode", "adjust_mode",
+                "pick_adjust_mode", "pick_sidereal_mode", "astro_sidereal_index",
+                "astro_system_mode", "house_system_index", "pick_house_system_index",
+                "composite_method_index", "true_as_north", "start_at_winter_solstice",
+                "astro_sign_display_sort", "quick_azimuth", "true_north", "align_north",
+                "mountain_mode", "topocentric", "altitude", "day_night_by_time",
+                "use_equator", "switch_day_at_11_pm", "ten_god_mode", "main_mountain",
+                "show_aspects_set", "show_gauquelin_set", "show_fixstar_set",
+                "show_horiz_set", "show_compass" };
+        for (String preference : preferences)
+            writePreference(json, preference);
+        writeEffectiveIntegerPreference(json, "longitude_adjust");
+        writeEffectiveDoublePreference(json, "primary_advance");
+        writeEffectiveDoublePreference(json, "secondary_advance");
+        writeResourceString(json, "house_system_char");
+        writeResourceString(json, "ayanamsha_base_date");
+        writeResourceString(json, "ayanamsha_base_degree");
+        json.name("simplified").value(Resource.isSimplified());
         json.endObject();
         json.endObject();
     }
@@ -230,6 +243,33 @@ public final class JavaRegressionExport {
         json.beginObject();
         json.name("present").value(Resource.hasPrefInt(name));
         json.name("value").value(Resource.getPrefInt(name));
+        json.endObject();
+    }
+
+    private static void writeEffectiveIntegerPreference(JsonWriter json, String name)
+            throws Exception {
+        json.name(name);
+        json.beginObject();
+        json.name("present").value(Resource.hasPrefInt(name) || Resource.hasKey(name));
+        json.name("value").value(Resource.getPrefInt(name));
+        json.endObject();
+    }
+
+    private static void writeEffectiveDoublePreference(JsonWriter json, String name)
+            throws Exception {
+        json.name(name);
+        json.beginObject();
+        json.name("present").value(Resource.hasPrefDouble(name) || Resource.hasKey(name));
+        json.name("value").number(Resource.getPrefDouble(name));
+        json.endObject();
+    }
+
+    private static void writeResourceString(JsonWriter json, String name) throws Exception {
+        json.name(name);
+        json.beginObject();
+        boolean present = Resource.hasKey(name);
+        json.name("present").value(present);
+        json.name("value").value(present ? Resource.getString(name) : null);
         json.endObject();
     }
 

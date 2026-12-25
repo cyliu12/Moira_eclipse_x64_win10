@@ -12,6 +12,7 @@
 
 # Package Files #
 *.jar
+!Moira/lib/com.sun.jna_5.13.0.jar
 *.war
 *.nar
 *.ear
