@@ -1,49 +1,104 @@
 package csharp.moira;
+
+import java.io.File;
+import java.lang.reflect.Field;
 //set main class to 「org.athomeprojects.Moira.Moira」 to run original Moira
 
 import java.util.*;
 
 import org.athomeprojects.base.*;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 
 public class Launch {
 
 	public Launch() {
-		int[] birth = { 1984, 2, 4, 1, 30 };
-		int[] now = { 2022, 10, 28, 0, 0 };
-		Moira.mri.setBirthTime(birth);
-		Moira.mri.setNowTime(now);
+		int[] aBirth = { 2000, 1, 1, 12, 0 };
+		int[] aNow = { 2025, 1, 1, 12, 0 };
+		Moira.mri.setBirthTime(aBirth);
+		Moira.mri.setNowTime(aNow);
 		Moira.init();
-		String[] country_list = Moira.mri.getCountryList();
-		Log.c(Arrays.toString(country_list));
-		String[] city_list = Moira.mri.getCityList(country_list[33]);
-		Log.c(Arrays.toString(city_list));
-		String[] zone_list = Moira.mri.getZoneList();
-		Log.c(Arrays.toString(zone_list));		
-		Moira.mri.setLocation(country_list[33], city_list[6], zone_list[312]); // 台灣，台南，Asia/Taipei
-		Moira.run();
-		ShowData();
-		Moira.disposeMoira();
-		switch (1) {
-		case 1:
-			int[] start = { 2022, 8, 31, 0, 0 };
-			Log.c("==getCrossOver==");
-			int[] crov_time = new int[5];
-			String[] pos = new String[2];
-			//planet_no 0~6:日月金木水火土 10~13:計羅炁孛
-			crov_time = MRI.getCrossOver(4, start, pos, country_list[33], city_list[6], zone_list[312]);			
-			Log.c("起　　: " + pos[0]);
-			Log.c(pos[1]);
-			Log.c(Arrays.toString(crov_time));
-			break;
-		case 2:
-			break;
-		case 3:
-			break;
+		Moira.mri.setLocation("\u53f0\u7063", "\u53f0\u5317", "Asia/Taipei");
+
+		try {
+			// Edit this selector: case 0 exports grouped regression fixtures;
+			// case 1 runs the original Launch diagnostics.
+			switch (0) {
+			case 0:
+				DataEntry personA = LaunchRegressionScenarios.createPerson(
+						"Regression A - Taipei", true,
+						"\u53f0\u7063", "\u53f0\u5317", "Asia/Taipei",
+						new int[] { 2000, 1, 1, 12, 0 },
+						new int[] { 2025, 1, 1, 12, 0 });
+				LaunchRegressionScenarios.initializeFirstPerson(personA);
+				Moira.run();
+				File outputDirectory = new File("C:/temp/moira-java-regression/grouped");
+				JavaRegressionExport.GroupedFixtures output =
+						new JavaRegressionExport.GroupedFixtures();
+				LaunchRegressionScenarios.exportCurrent(output, "natal-a");
+				LaunchRegressionScenarios.exportSolarReturn(output, 2025);
+				LaunchRegressionScenarios.exportLunarReturn(
+						output, 2451571.9628363126, "lunar-return-a-selected");
+
+				DataEntry personB = LaunchRegressionScenarios.createPerson(
+						"Regression B - Delhi", false,
+						"India", "NEW DELHI", "Asia/Calcutta",
+						new int[] { 2000, 1, 1, 12, 0 },
+						new int[] { 2025, 1, 1, 12, 0 });
+				DataEntry personC = LaunchRegressionScenarios.createPerson(
+						"Regression C - Honolulu", true,
+						"United States", "Honolulu", "Pacific/Honolulu",
+						new int[] { 2000, 1, 1, 12, 0 },
+						new int[] { 2025, 1, 1, 12, 0 });
+
+				LaunchRegressionScenarios.exportComparison(output, personB, "comparison-a-b");
+				LaunchRegressionScenarios.exportRelationship(output, personB, "relationship-a-b");
+				LaunchRegressionScenarios.exportCompositeMidpoint(output, personB,
+						"composite-midpoint-a-b");
+				LaunchRegressionScenarios.exportCompositeLocation(output, personC,
+						"United States", "New York", "America/New_York",
+						"composite-location-a-c");
+				output.writeAll(outputDirectory);
+				break;
+
+			case 1:
+				Moira.run();
+				ShowData();
+				int[] start = { 2022, 8, 31, 0, 0 };
+				Log.c("==getCrossOver==");
+				int[] crossOverTime = new int[5];
+				String[] position = new String[2];
+				crossOverTime = MRI.getCrossOver(4, start, position,
+						"\u53f0\u7063", "\u53f0\u5317", "Asia/Taipei");
+				Log.c(position[0]);
+				Log.c(position[1]);
+				Log.c(Arrays.toString(crossOverTime));
+				break;
+			}
+		} catch (Exception e) {
+			throw new RuntimeException("Unable to execute the selected Launch workflow.", e);
+		} finally {
+			Moira.disposeMoira();
 		}
 	}
-
 	public static void main(String[] args) {
-		new Launch();
+		Display bootstrapDisplay = new Display();
+		Shell bootstrapShell = new Shell(bootstrapDisplay);
+		try {
+			// Resource reads the original UI shell only to determine display size.
+			// Keep this shell unopened so no Moira window is shown.
+			Field shellField = org.athomeprojects.moira.Moira.class.getDeclaredField("shell");
+			shellField.setAccessible(true);
+			shellField.set(null, bootstrapShell);
+			new Launch();
+		} catch (Exception e) {
+			throw new RuntimeException("Unable to start the Moira calculation runner.", e);
+		} finally {
+			if (!bootstrapShell.isDisposed())
+				bootstrapShell.dispose();
+			if (!bootstrapDisplay.isDisposed())
+				bootstrapDisplay.dispose();
+		}
 	}
 
 	public void ShowData() {
@@ -402,5 +457,8 @@ public class Launch {
 		return crossOver;
 	}	
 }
+
+
+
 
 
