@@ -14,5 +14,6 @@
 	<classpathentry kind="lib" path="/org.eclipse.jface/org.eclipse.jface_3.19.0.v20200218-1607.jar" sourcepath="/org.eclipse.jface/org.eclipse.jface.source_3.19.0.v20200218-1607.jar"/>
 	<classpathentry kind="lib" path="/org.eclipse.equinox.common/org.eclipse.equinox.common_3.11.0.v20200206-0817.jar"/>
 	<classpathentry kind="lib" path="/org.eclipse.core.commands/org.eclipse.core.commands_3.9.700.v20191217-1850.jar"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/com.sun.jna"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>

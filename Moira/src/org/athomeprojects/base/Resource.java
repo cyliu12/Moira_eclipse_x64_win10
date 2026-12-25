@@ -30,12 +30,14 @@ import java.util.prefs.Preferences;
 
 import org.athomeprojects.moira.Moira;
 
+import csharp.moira.Launch;
+
 public class Resource {
     static public boolean trace = true;
     
     static public final String NAME = "Moira";    
 
-    static public final String NUMBER = "1.50.6410.0003";
+    static public final String NUMBER = "1.50.6410.0004";
    
     static public final String COPYRIGHT_1 = "Copyright ";
 
@@ -97,7 +99,7 @@ public class Resource {
     public Resource(Class clss, String language, String prefer_font_name,
             String mod_name, String eval_name)
     {    
-    	HD_POSTFIX = Moira.getDisplayDefinitionPostfix();
+    	if (!Launch.isRunLaunch) HD_POSTFIX = Moira.getDisplayDefinitionPostfix();
     	//HD_POSTFIX = "4K";
         resource = null;
         //prefs = (clss == null) ? null : Preferences.userNodeForPackage(clss);
